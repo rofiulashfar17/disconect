@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>...</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap");
+
+    :root {
+      --bg: #fbfbfa;
+      --card: rgba(255, 255, 255, 0.86);
+      --text: #151515;
+      --muted: #6f6f6f;
+      --line: #e9e9e6;
+      --shadow: 0 28px 70px rgba(20, 20, 20, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(235, 235, 232, 0.7), transparent 28%),
+        radial-gradient(circle at 85% 10%, rgba(245, 245, 243, 0.95), transparent 24%),
+        linear-gradient(135deg, #ffffff 0%, var(--bg) 54%, #f4f4f2 100%);
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      animation: pageFade 1.1s ease both;
+    }
+
+    .page {
+      position: relative;
+      display: grid;
+      min-height: 100vh;
+      place-items: center;
+      padding: 28px;
+      isolation: isolate;
+    }
+
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      width: var(--size);
+      height: var(--size);
+      left: var(--left);
+      top: 110%;
+      border-radius: 999px;
+      background: rgba(18, 18, 18, var(--alpha));
+      filter: blur(0.4px);
+      animation: floatUp var(--duration) linear infinite;
+      animation-delay: var(--delay);
+    }
+
+    .glow {
+      position: fixed;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 90px rgba(160, 160, 155, 0.25);
+      opacity: 0.78;
+      pointer-events: none;
+      z-index: -1;
+      animation: softDrift 9s ease-in-out infinite alternate;
+    }
+
+    .glow.one {
+      top: 12%;
+      left: 8%;
+    }
+
+    .glow.two {
+      right: 7%;
+      bottom: 10%;
+      width: 220px;
+      height: 220px;
+      animation-delay: -3s;
+    }
+
+    .card {
+      width: min(100%, 620px);
+      padding: clamp(30px, 6vw, 56px);
+      border: 1px solid rgba(233, 233, 230, 0.92);
+      border-radius: 28px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      transform: translateY(14px);
+      animation: cardEnter 950ms 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .intro-card {
+      text-align: center;
+    }
+
+    .intro-card h1 {
+      margin-bottom: 18px;
+    }
+
+    .intro-text {
+      max-width: 420px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+      font-size: clamp(0.98rem, 2.6vw, 1.08rem);
+      line-height: 1.75;
+    }
+
+    .start-button {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #dededb;
+      border-radius: 999px;
+      padding: 0 22px;
+      color: #fff;
+      background: #151515;
+      box-shadow: 0 16px 34px rgba(20, 20, 20, 0.12);
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    .start-button:hover {
+      background: #2a2a2a;
+      box-shadow: 0 18px 38px rgba(20, 20, 20, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .start-button:active {
+      transform: translateY(0);
+    }
+
+    .back-button {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #dededb;
+      border-radius: 999px;
+      padding: 0 16px;
+      color: #252525;
+      background: #fff;
+      box-shadow: 0 10px 26px rgba(20, 20, 20, 0.05);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .back-button:hover {
+      border-color: #c9c9c5;
+      box-shadow: 0 14px 30px rgba(20, 20, 20, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .back-button:active {
+      transform: translateY(0);
+    }
+
+    .is-hidden {
+      display: none;
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 24px;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(2.25rem, 8vw, 4.7rem);
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+
+    .message {
+      min-height: 168px;
+      margin: 0;
+      color: #252525;
+      font-size: clamp(1.02rem, 2.8vw, 1.22rem);
+      line-height: 1.85;
+      font-weight: 400;
+      white-space: pre-wrap;
+    }
+
+    .typed-text {
+      white-space: pre-wrap;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 0.58ch;
+      height: 1.22em;
+      margin-left: 3px;
+      vertical-align: -0.18em;
+      background: #1b1b1b;
+      border-radius: 2px;
+      animation: blink 850ms steps(1) infinite;
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-top: 34px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+    }
+
+    .date {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .music-button {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid #dededb;
+      border-radius: 999px;
+      padding: 0 15px;
+      color: #1f1f1f;
+      background: #fff;
+      box-shadow: 0 10px 26px rgba(20, 20, 20, 0.05);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .music-button:hover {
+      border-color: #c9c9c5;
+      box-shadow: 0 14px 30px rgba(20, 20, 20, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .music-button:active {
+      transform: translateY(0);
+    }
+
+    .music-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #b8b8b3;
+      transition: background 180ms ease, box-shadow 180ms ease;
+    }
+
+    .music-button.is-playing .music-dot {
+      background: #111;
+      box-shadow: 0 0 0 5px rgba(17, 17, 17, 0.08);
+    }
+
+    @keyframes pageFade {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes blink {
+      0%, 48% {
+        opacity: 1;
+      }
+      49%, 100% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes floatUp {
+      from {
+        transform: translateY(0) translateX(0);
+        opacity: 0;
+      }
+      12% {
+        opacity: 1;
+      }
+      86% {
+        opacity: 0.86;
+      }
+      to {
+        transform: translateY(-120vh) translateX(var(--sway));
+        opacity: 0;
+      }
+    }
+
+    @keyframes softDrift {
+      from {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      to {
+        transform: translate3d(24px, -18px, 0) scale(1.08);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 18px;
+      }
+
+      .card {
+        border-radius: 22px;
+      }
+
+      .message {
+        min-height: 230px;
+        line-height: 1.78;
+      }
+
+      .footer {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .music-button {
+        width: 100%;
+      }
+
+      .start-button {
+        width: 100%;
+      }
+
+      .back-button {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="particles" aria-hidden="true"></div>
+    <div class="glow one" aria-hidden="true"></div>
+    <div class="glow two" aria-hidden="true"></div>
+
+    <section class="card intro-card" id="introCard" aria-label="Halaman pembuka">
+      <p class="eyebrow">for Fara Meisya</p>
+      <h1>Birthday Note</h1>
+      <button class="start-button" id="startButton" type="button">Buka Ucapan</button>
+    </section>
+
+    <section class="card greeting-card is-hidden" id="greetingCard" aria-label="Ucapan ulang tahun">
+      <p class="eyebrow">By Ropiul</p>
+      <h1>Selamat<br />Ulang Tahun</h1>
+      <p class="message"><span class="typed-text" id="message"></span><span class="cursor" aria-hidden="true"></span></p>
+
+      <div class="footer">
+        <p class="date">Sebuah doa kecil, khusus untukmu.</p>
+        <button class="back-button" id="backButton" type="button">Kembali</button>
+      </div>
+    </section>
+  </main>
+
+  <audio id="birthdayMusic" src="birthday-music.mp3" loop preload="auto"></audio>
+
+  <script>
+    const message = `For Fara,
+
+Di hari istimewamu ini, aku berharap semesta selalu lembut kepadamu.
+
+Semoga bahagiamu tumbuh pelan-pelan, tapi menetap lama. Semoga setiap langkahmu dipeluk tenang, dan setiap doamu menemukan jalannya pulang.
+
+Terima kasih sudah hadir, jadilah indah dengan caramu sendiri.`;
+
+    const introCard = document.getElementById("introCard");
+    const greetingCard = document.getElementById("greetingCard");
+    const startButton = document.getElementById("startButton");
+    const backButton = document.getElementById("backButton");
+    const messageEl = document.getElementById("message");
+    const particles = document.querySelector(".particles");
+    const music = document.getElementById("birthdayMusic");
+    let index = 0;
+    let isPlaying = false;
+    let hasTyped = false;
+    let hasTriedInteractionFallback = false;
+
+    function typeText() {
+      if (index <= message.length) {
+        messageEl.textContent = message.slice(0, index);
+        index += 1;
+        const currentChar = message.charAt(index - 1);
+        const timing = currentChar === "\n" ? 520 : currentChar.match(/[,.]/) ? 155 : 48;
+        setTimeout(typeText, timing);
+      }
+    }
+
+    function startTyping(delay) {
+      if (hasTyped) return;
+      hasTyped = true;
+      setTimeout(typeText, delay);
+    }
+
+    function createParticles() {
+      const total = window.innerWidth < 640 ? 18 : 32;
+
+      for (let i = 0; i < total; i += 1) {
+        const particle = document.createElement("span");
+        particle.className = "particle";
+        particle.style.setProperty("--left", `${Math.random() * 100}%`);
+        particle.style.setProperty("--size", `${Math.random() * 3 + 2}px`);
+        particle.style.setProperty("--alpha", `${Math.random() * 0.16 + 0.05}`);
+        particle.style.setProperty("--duration", `${Math.random() * 12 + 12}s`);
+        particle.style.setProperty("--delay", `${Math.random() * -24}s`);
+        particle.style.setProperty("--sway", `${Math.random() * 90 - 45}px`);
+        particles.appendChild(particle);
+      }
+    }
+
+    async function playMusicAndType() {
+      music.volume = 0.62;
+
+      try {
+        await music.play();
+        isPlaying = true;
+
+        startTyping(820);
+      } catch (error) {
+        isPlaying = false;
+        startTyping(520);
+        enableInteractionFallback();
+      }
+    }
+
+    function openGreeting() {
+      introCard.classList.add("is-hidden");
+      greetingCard.classList.remove("is-hidden");
+      playMusicAndType();
+    }
+
+    function returnToIntro() {
+      music.pause();
+      music.currentTime = 0;
+      isPlaying = false;
+      index = 0;
+      hasTyped = false;
+      messageEl.textContent = "";
+      greetingCard.classList.add("is-hidden");
+      introCard.classList.remove("is-hidden");
+    }
+
+    function enableInteractionFallback() {
+      if (hasTriedInteractionFallback) return;
+      hasTriedInteractionFallback = true;
+
+      const startOnInteraction = () => {
+        playMusicAndType();
+        window.removeEventListener("pointerdown", startOnInteraction);
+        window.removeEventListener("keydown", startOnInteraction);
+      };
+
+      window.addEventListener("pointerdown", startOnInteraction, { once: true });
+      window.addEventListener("keydown", startOnInteraction, { once: true });
+    }
+
+    startButton.addEventListener("click", openGreeting);
+    backButton.addEventListener("click", returnToIntro);
+
+    createParticles();
+  </script>
+</body>
+</html>
